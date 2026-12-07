@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+*.db
+*.db-*
+.git
+.claude
+docs
+content
+README.md
+BUILD_STATUS.md
+Dockerfile
+compose.yaml
