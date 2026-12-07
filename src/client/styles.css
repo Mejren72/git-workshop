@@ -293,7 +293,8 @@ table.data th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0
   .lab-grid { grid-template-columns: 1fr; }
   .lab-grid > [data-tab][data-active='false'] { display: none; }
   .terminal { height: 70vh; min-height: 380px; }
-  .ref-item { grid-template-columns: 1fr; }
+  .ref-item { grid-template-columns: minmax(0, 1fr); } /* lets the pre scroll instead of widening the page */
+  :not(pre) > code { white-space: normal; }
   .site-header .inner { gap: 0.6rem; flex-wrap: wrap; }
   .header-status { display: none; }
   .site-header { position: static; }

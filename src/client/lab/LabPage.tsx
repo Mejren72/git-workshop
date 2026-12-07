@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { LABS, labById, lessonById } from '../../shared/content/index.ts';
 import { advance, startProgress, type LabProgress } from '../../shared/content/runner.ts';
 import { currentBranch, fileStates, headId, run, short, writeFile, type RepoState, type RunResult } from '../../shared/sim/engine.ts';
@@ -234,10 +235,8 @@ export function LabPage({ id }: { id: string }) {
       const map: Record<string, Tab> = { '1': 'instructions', '2': 'terminal', '3': 'repo' };
       if (map[e.key]) {
         e.preventDefault();
-        const target = () => (map[e.key] === 'terminal' ? inputRef.current : panels[map[e.key]].current);
-        target()?.focus(); // immediate when the panel is visible (desktop), so the next keystroke lands there
-        setTab(map[e.key]);
-        setTimeout(() => target()?.focus(), 0); // after a hidden mobile tab becomes visible
+        flushSync(() => setTab(map[e.key])); // render a hidden mobile tab now so focus lands before the next keystroke
+        (map[e.key] === 'terminal' ? inputRef.current : panels[map[e.key]].current)?.focus();
       } else if (e.key.toLowerCase() === 'h' && step) {
         e.preventDefault();
         setHints((h) => Math.min(h + 1, step.hints.length));
