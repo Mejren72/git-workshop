@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -59,6 +60,30 @@ test('health, validation errors and persistence across restarts', async () => {
     const diag = await (await fetch(`${base}/api/diagnostic`, json('PUT', { answers: { 'd-basics': 'a', 'd-commit': 'a', 'd-staged': 'b', 'd-merge': 'a', 'd-fetch': 'a', 'd-undo': 'a', 'd-habits': 'a' }, chosenUnit: 'u2-first-project' }))).json();
     assert.equal(diag.recommended, 'u3-everyday');
     assert.equal(diag.chosen, 'u2-first-project');
+  });
+
+  // DNS rebinding and cross-site requests are refused; local and non-browser requests pass
+  await withServer(async (base) => {
+    const port = new URL(base).port;
+    const raw = (method: string, path: string, headers: Record<string, string>) =>
+      new Promise<number>((resolve, reject) => {
+        const r = request({ host: '127.0.0.1', port, method, path, headers }, (res) => {
+          res.resume();
+          resolve(res.statusCode!);
+        });
+        r.on('error', reject);
+        r.end(method === 'GET' ? undefined : JSON.stringify({ questionId: 'q-what-is-git', choiceId: 'a' }));
+      });
+    const write = { 'Content-Type': 'application/json' };
+    assert.equal(await raw('GET', '/api/progress', { Host: 'evil.example:8080' }), 421);
+    assert.equal(await raw('GET', '/', { Host: 'evil.example' }), 421);
+    assert.equal(await raw('GET', '/api/progress', { Host: `localhost:${port}` }), 200);
+    assert.equal(await raw('GET', '/api/health', { Host: `[::1]:${port}` }), 200);
+    assert.equal(await raw('POST', '/api/lessons/l-what-is-git/complete', { ...write, Host: `localhost:${port}`, Origin: 'https://evil.example' }), 403);
+    assert.equal(await raw('POST', '/api/lessons/l-what-is-git/complete', { ...write, Host: `localhost:${port}`, Origin: 'null' }), 403);
+    assert.equal(await raw('POST', '/api/lessons/l-what-is-git/complete', { ...write, Host: `localhost:${port}`, 'Sec-Fetch-Site': 'cross-site' }), 403);
+    assert.equal(await raw('POST', '/api/lessons/l-what-is-git/complete', { ...write, Host: `localhost:${port}`, Origin: `http://localhost:${port}`, 'Sec-Fetch-Site': 'same-origin' }), 200);
+    assert.equal(await raw('POST', '/api/lessons/l-what-is-git/complete', { ...write, Host: `127.0.0.1:${port}` }), 200); // curl-style, no Origin
   });
 
   // a fresh server on the same data directory sees everything (like a recreated container)

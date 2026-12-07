@@ -12,7 +12,9 @@ const port = Number(process.env.PORT ?? 8080);
 const host = process.env.HOST ?? '127.0.0.1';
 const dataDir = process.env.DATA_DIR ?? 'data';
 const db = openDb(dataDir);
-const server = createApp(db, process.env.STATIC_DIR ?? defaultStaticDir);
+// Extra hostnames to accept besides localhost/127.0.0.1, comma-separated (e.g. a name from your hosts file).
+const extraHosts = new Set((process.env.ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean));
+const server = createApp(db, process.env.STATIC_DIR ?? defaultStaticDir, extraHosts);
 
 server.listen(port, host, () => console.log(`Git Workshop listening on http://${host}:${port} (data in ${dataDir})`));
 

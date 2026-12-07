@@ -10,6 +10,15 @@ services:
       - "127.0.0.1:${HOST_PORT:-8080}:8080"
     volumes:
       - git-workshop-data:/data
+    # Hardening: only /data (the SQLite volume) and a small /tmp are writable, the process gets no
+    # Linux capabilities, and it can never gain more privileges than the non-root "node" user has.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]

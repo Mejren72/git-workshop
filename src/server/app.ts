@@ -263,12 +263,46 @@ function serveStatic(root: string, urlPath: string, res: ServerResponse) {
   createReadStream(file).pipe(res);
 }
 
-export function createApp(db: DatabaseSync, staticDir: string): Server {
+// ---------- request origin checks ----------
+// The app is only for this computer. Any port is accepted because Docker maps the container's 8080 to HOST_PORT.
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function hostnameOf(value: string | undefined, withScheme: boolean): string | null {
+  if (!value) return null;
+  try {
+    return new URL(withScheme ? value : `http://${value}`).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+// DNS rebinding: a website can point its own domain at 127.0.0.1, but the browser still sends that domain as Host.
+export function hostAllowed(host: string | undefined, extra: ReadonlySet<string> = new Set()): boolean {
+  const name = hostnameOf(host, false);
+  return name !== null && (LOCAL_HOSTS.has(name) || extra.has(name));
+}
+
+// Cross-site request forgery: browsers attach Origin (and Sec-Fetch-Site) to cross-site writes.
+// Requests without them come from non-browser clients such as curl or the healthcheck, which are not a CSRF risk.
+export function originAllowed(origin: string | undefined, fetchSite: string | undefined, extra: ReadonlySet<string> = new Set()): boolean {
+  if (fetchSite === 'cross-site') return false;
+  if (origin === undefined) return true;
+  const name = hostnameOf(origin, true);
+  return name !== null && (LOCAL_HOSTS.has(name) || extra.has(name));
+}
+
+export function createApp(db: DatabaseSync, staticDir: string, extraHosts: ReadonlySet<string> = new Set()): Server {
   return createServer(async (req, res) => {
     const url = req.url ?? '/';
     const path = url.split('?')[0];
     const send = (status: number, data: unknown) =>
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS }).end(JSON.stringify(data));
+    if (!hostAllowed(req.headers.host, extraHosts)) {
+      return send(421, { error: 'This app only answers requests addressed to localhost or 127.0.0.1.' });
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !originAllowed(req.headers.origin, req.headers['sec-fetch-site'] as string | undefined, extraHosts)) {
+      return send(403, { error: 'Cross-site requests are not allowed.' });
+    }
     if (!path.startsWith('/api/')) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, { error: 'Method not allowed' });
       return serveStatic(staticDir, path, res);

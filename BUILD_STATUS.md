@@ -1,6 +1,6 @@
 # Build status: Git Workshop
 
-Last updated: 07-Dec-2026
+Last updated: 07-Dec-2026 (security hardening added)
 
 ## Summary
 
@@ -61,6 +61,9 @@ docker compose up --build -d      # image built (tests run inside the build), co
 | Keyboard: Alt+1/2/3 move between panels, Alt+H hint, Tab leaves the terminal, skip link | Pass |
 | Mobile (375 px): tabs switch Instructions / Terminal / Repository; no page-level horizontal scroll | Pass |
 | Security headers: CSP `default-src 'self'`, nosniff, frame DENY, no-referrer | Pass |
+| DNS rebinding: requests with a foreign `Host` get 421 (API and pages); `localhost`, `127.0.0.1`, `[::1]` on any port pass | Pass |
+| Cross-site writes: foreign or `null` `Origin`, or `Sec-Fetch-Site: cross-site`, get 403; same-origin and non-browser (curl, healthcheck) writes pass; the app still saves normally | Pass |
+| Container hardening: read-only root filesystem (`/app` not writable, `/data` writable), all capabilities dropped, `no-new-privileges`, user `node`; container healthy | Pass |
 
 Test progress created during verification was removed with `docker compose down -v`. The volume starts empty.
 
@@ -72,6 +75,11 @@ Test progress created during verification was removed with `docker compose down 
 - Cheat-sheet error fixes render as text with inline commands instead of a misleading Copy button.
 - Compose project name pinned to `git-workshop` so the volume name is predictable.
 - Alt+1/2/3 now move focus during the key press, so a command typed straight after Alt+2 is no longer lost.
+
+## Security hardening (added after the first release)
+
+- `Host` allowlist against DNS rebinding and `Origin`/`Sec-Fetch-Site` check against cross-site writes in `src/server/app.ts`. Extra hostnames via `ALLOWED_HOSTS`. Covered by `src/server/api.test.ts`.
+- `compose.yaml`: `read_only`, `tmpfs /tmp`, `cap_drop: ALL`, `no-new-privileges`.
 
 ## Known limits
 

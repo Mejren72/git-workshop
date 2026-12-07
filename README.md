@@ -65,6 +65,17 @@ docker volume rm git-workshop_git-workshop-data
 
 To reset a single lab, use **Reset sandbox** on that lab's page. It resets only that lab and keeps your completion history.
 
+## Security
+
+The app is built for one person on one computer.
+
+- **Local only.** The port is published on `127.0.0.1`, so other devices on your network cannot connect.
+- **Safe practice terminal.** Commands are simulated. Nothing you type reaches a shell, real Git, Docker or the network.
+- **DNS-rebinding protection.** The server answers only requests addressed to `localhost`, `127.0.0.1` or `[::1]` (any port). A website that points its own domain at your computer gets `421` instead of your progress. To allow another name, such as one from your hosts file, set `ALLOWED_HOSTS` (comma-separated) on the service in `compose.yaml`.
+- **Cross-site request protection.** Saves, resets and quiz answers are refused (`403`) when a browser marks them as coming from another site.
+- **Hardened container.** It runs as a non-root user with a read-only filesystem (only the `/data` volume and a small `/tmp` are writable), no Linux capabilities and `no-new-privileges`.
+- **Strict browser headers.** Content Security Policy limited to the app itself, no framing, no MIME sniffing, no referrer.
+
 ## Development (optional, needs Node.js 22.18 or later)
 
 ```powershell
