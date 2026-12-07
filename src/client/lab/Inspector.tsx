@@ -86,7 +86,7 @@ export function Inspector({
           }}
         >
           <label className="visually-hidden" htmlFor="new-file">New file name</label>
-          <input id="new-file" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="new-file.txt" style={{ flex: 1, minWidth: 0, padding: '0.3rem 0.5rem', border: '1px solid var(--line-strong)', borderRadius: 6 }} />
+          <input id="new-file" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="new-file.txt" style={{ flex: 1, minWidth: 0, padding: '0.3rem 0.5rem', border: '1px solid var(--border)', borderRadius: 6 }} />
           <button className="btn btn-sm" type="submit">New file</button>
         </form>
       </section>

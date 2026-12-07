@@ -148,7 +148,7 @@ export function Quiz({ question, heading = 'Quick check', onCorrect }: { questio
           </button>
         ) : (
           <>
-            <p role="status" style={{ margin: 0, fontWeight: 650, color: result.correct ? 'var(--ok)' : 'var(--danger)' }}>
+            <p role="status" className={`quiz-result${result.correct ? '' : ' is-wrong'}`}>
               {result.correct ? 'Correct. Each choice above explains why it works or fails.' : 'Not quite. Read why each choice works or fails, then try again.'}
               {!result.saved && <span className="muted"> (Not saved: the server is unreachable.)</span>}
             </p>

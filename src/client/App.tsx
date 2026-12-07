@@ -50,7 +50,7 @@ export function App() {
         <div className="inner">
           <a className="brand" href="#/">
             <svg viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="#0d7a72" />
+              <rect width="32" height="32" rx="8" fill="#5B50D6" />
               <circle cx="11" cy="9" r="3" fill="#fff" />
               <circle cx="11" cy="23" r="3" fill="#fff" />
               <circle cx="22" cy="14" r="3" fill="#fff" />

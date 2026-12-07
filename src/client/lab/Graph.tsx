@@ -45,9 +45,9 @@ export function CommitGraph({ repo }: { repo: RepoState }) {
         })}
         {g.rows.map((r, i) => (
           <g key={r.id}>
-            {r.isHead && <circle cx={x(r.lane)} cy={y(i)} r={8.5} fill="none" stroke="var(--accent)" strokeWidth={2} />}
-            <circle cx={x(r.lane)} cy={y(i)} r={r.isMerge ? 5.5 : 4.8} fill={r.remoteOnly ? 'var(--surface)' : laneColor(r.lane)} stroke={laneColor(r.lane)} strokeWidth={2} />
-            {r.isMerge && <circle cx={x(r.lane)} cy={y(i)} r={2} fill="var(--surface)" />}
+            {r.isHead && <circle cx={x(r.lane)} cy={y(i)} r={8.5} fill="none" stroke="var(--graph-accent)" strokeWidth={2} />}
+            <circle cx={x(r.lane)} cy={y(i)} r={r.isMerge ? 5.5 : 4.8} fill={r.remoteOnly ? 'var(--terminal-bg)' : laneColor(r.lane)} stroke={laneColor(r.lane)} strokeWidth={2} />
+            {r.isMerge && <circle cx={x(r.lane)} cy={y(i)} r={2} fill="var(--terminal-bg)" />}
           </g>
         ))}
       </svg>
